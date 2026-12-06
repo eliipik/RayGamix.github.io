@@ -83,6 +83,50 @@
         #game-loader .loader-text { color: #00b7ff; font-weight: 900; font-size: 18px; letter-spacing: 1px; text-shadow: 0 0 12px rgba(0,183,255,0.6); }
         #game-loader .loader-sub { color: #7d96b0; font-size: 12px; font-weight: bold; margin-top: 6px; }
         @keyframes rgxspin { to { transform: rotate(360deg); } }
+        /* === Mobile / Tablet Joystick === */
+#mobile-joystick {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    width: 140px;
+    height: 140px;
+    z-index: 10003;
+    display: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: auto;
+}
+#mobile-joystick .joystick-base {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(0,183,255,0.15), rgba(0,183,255,0.05) 70%, transparent 100%);
+    border: 2px solid rgba(0,183,255,0.5);
+    box-shadow: 0 0 20px rgba(0,183,255,0.25), inset 0 0 20px rgba(0,183,255,0.1);
+}
+#mobile-joystick .joystick-knob {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 56px; height: 56px;
+    margin: -28px 0 0 -28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #4fd4ff, #00b7ff 60%, #0077aa 100%);
+    border: 2px solid rgba(255,255,255,0.5);
+    box-shadow: 0 4px 15px rgba(0,183,255,0.6);
+    transition: transform 0.05s linear;
+    will-change: transform;
+}
+body.light-theme #mobile-joystick .joystick-base {
+    border-color: rgba(0,136,204,0.6);
+    background: radial-gradient(circle at 50% 50%, rgba(0,136,204,0.15), rgba(0,136,204,0.05) 70%, transparent 100%);
+}
+body.light-theme #mobile-joystick .joystick-knob {
+    background: radial-gradient(circle at 35% 35%, #66c4ff, #0088cc 60%, #005580 100%);
+}
+@media (pointer: coarse) and (min-width: 800px) {
+    #mobile-joystick { width: 160px; height: 160px; left: 32px; bottom: 32px; }
+    #mobile-joystick .joystick-knob { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+}
         @media (max-width: 850px) {
             html, body { overflow-y: auto; zoom: 0.85; }
             .app { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; height: auto; min-height: 100vh; padding: 12px; gap: 12px; }
@@ -96,6 +140,11 @@
     </style>
 </head>
 <body>
+
+<div id="mobile-joystick" aria-label="Movement joystick">
+    <div class="joystick-base"></div>
+    <div class="joystick-knob" id="joystick-knob"></div>
+</div>
 
 <div id="notification-toast-container"></div>
 
@@ -299,16 +348,43 @@
                 <input type="color" id="shop-col-torso" value="#00b7ff" class="prop-input" style="height:36px; padding:2px; cursor:pointer;" onchange="updateCustomizerColors()">
                 <label style="font-size:12px; font-weight:bold; color:var(--muted);">Pants / Legs Color:</label>
                 <input type="color" id="shop-col-legs" value="#0000ff" class="prop-input" style="height:36px; padding:2px; cursor:pointer;" onchange="updateCustomizerColors()">
-                <label style="font-size:12px; font-weight:bold; color:var(--accent);">Face Expression:</label>
-                <select id="shop-face-select" class="prop-input" style="padding:8px; border-color:var(--accent);" onchange="changeAvatarFacePreset(this.value)">
-                    <option value="happy">🙂 Happy Face</option>
-                    <option value="veryhappy">😄 Very Happy</option>
-                    <option value="neutral">😐 Neutral</option>
-                    <option value="sad">🙁 Sad</option>
-                    <option value="cry">😢 Cry</option>
-                    <option value="ohno">😱 Oh No</option>
-                    <option value="wow">😲 Wow</option>
-                </select>
+<label style="font-size:12px; font-weight:bold; color:var(--accent);">Face Expression:</label>
+<select id="shop-face-select" class="prop-input" style="padding:8px; border-color:var(--accent);" onchange="changeAvatarFacePreset(this.value)">
+    <option value="happy">🙂 Happy</option>
+    <option value="veryhappy">😄 Very Happy</option>
+    <option value="neutral">😐 Neutral</option>
+    <option value="sad">🙁 Sad</option>
+    <option value="cry">😢 Cry</option>
+    <option value="ohno">😱 Oh No</option>
+    <option value="wow">😲 Wow</option>
+    <option value="angry">😠 Angry</option>
+    <option value="surprised">😮 Surprised</option>
+    <option value="confused">😕 Confused</option>
+    <option value="love">😍 Love</option>
+    <option value="sick">🤢 Sick</option>
+    <option value="sleepy">😴 Sleepy</option>
+    <option value="laugh">😂 Laugh</option>
+    <option value="smirk">😏 Smirk</option>
+    <option value="scared">😨 Scared</option>
+    <option value="determined">😤 Determined</option>
+    <option value="thinking">🤔 Thinking</option>
+</select>
+<label style="font-size:12px; font-weight:bold; color:var(--accent);">Face State (1–12):</label>
+<select id="shop-face-state-select" class="prop-input" style="padding:8px; border-color:var(--accent);" onchange="changeAvatarFaceState(this.value)">
+    <option value="">— flat (no state) —</option>
+    <option value="1">State 1</option>
+    <option value="2">State 2</option>
+    <option value="3">State 3</option>
+    <option value="4">State 4</option>
+    <option value="5">State 5</option>
+    <option value="6">State 6</option>
+    <option value="7">State 7</option>
+    <option value="8">State 8</option>
+    <option value="9">State 9</option>
+    <option value="10">State 10</option>
+    <option value="11">State 11</option>
+    <option value="12">State 12</option>
+</select>
             </div>
         </div>
         <div style="border-top:1px solid var(--card-border); padding-top:15px; margin-bottom:15px;">
@@ -443,15 +519,64 @@
 <script>
 const CF_BACKEND_URL = "https://raygamix-backend.raybod8765.workers.dev";
 const HARDCODED_ASSETS_BASE = "https://raygamix.github.io/hardcodedassets/";
-const HOSTED_FACE_ASSETS = {
-    happy: HARDCODED_ASSETS_BASE + "happy.png",
-    veryhappy: HARDCODED_ASSETS_BASE + "veryhappy.png",
-    neutral: HARDCODED_ASSETS_BASE + "neutral.png",
-    sad: HARDCODED_ASSETS_BASE + "sad.png",
-    cry: HARDCODED_ASSETS_BASE + "cry.png",
-    ohno: HARDCODED_ASSETS_BASE + "ohno.png",
-    wow: HARDCODED_ASSETS_BASE + "wow.png"
+const FACE_LAYER_BASE = HARDCODED_ASSETS_BASE + "layers/";
+
+// === UNIFIED FACE NAME LIST (matches backend) ===
+const FACE_NAME_LIST = [
+    'happy', 'veryhappy', 'neutral', 'sad', 'cry', 'ohno', 'wow',
+    'angry', 'surprised', 'confused', 'love', 'sick',
+    'sleepy', 'laugh', 'smirk', 'scared', 'determined', 'thinking'
+];
+const FACE_STATE_COUNT = 12;
+const FACE_NAME_SET = new Set(FACE_NAME_LIST);
+
+const FACE_LABELS = {
+    happy:'🙂 Happy', veryhappy:'😄 Very Happy', neutral:'😐 Neutral',
+    sad:'🙁 Sad', cry:'😢 Cry', ohno:'😱 Oh No', wow:'😲 Wow',
+    angry:'😠 Angry', surprised:'😮 Surprised', confused:'😕 Confused',
+    love:'😍 Love', sick:'🤢 Sick', sleepy:'😴 Sleepy', laugh:'😂 Laugh',
+    smirk:'😏 Smirk', scared:'😨 Scared', determined:'😤 Determined', thinking:'🤔 Thinking'
 };
+
+// Legacy flat lookup — every name gets a flat URL
+const HOSTED_FACE_ASSETS = {};
+FACE_NAME_LIST.forEach(n => { HOSTED_FACE_ASSETS[n] = HARDCODED_ASSETS_BASE + n + ".png"; });
+
+function faceLayerUrl(name, state) {
+    const n = FACE_NAME_SET.has(name) ? name : 'happy';
+    const s = Math.min(Math.max(parseInt(state, 10) || 1, 1), FACE_STATE_COUNT);
+    return FACE_LAYER_BASE + n + "/state" + s + ".png";
+}
+
+// Accepts: "happy" | "happy-3" | "happy-state3" | full URL | data: URL
+function resolveFaceUrl(ref) {
+    if (!ref) return HOSTED_FACE_ASSETS.happy;
+    const str = String(ref).trim();
+    if (/^https?:\/\//i.test(str) || str.startsWith('data:')) return str;
+    const m = str.match(/^([a-z]+)(?:[-_]state?(\d{1,2}))?$/i);
+    if (m) {
+        const name = m[1].toLowerCase();
+        if (!FACE_NAME_SET.has(name)) return HOSTED_FACE_ASSETS.happy;
+        if (m[2]) return faceLayerUrl(name, parseInt(m[2], 10));
+        return HOSTED_FACE_ASSETS[name];
+    }
+    return HOSTED_FACE_ASSETS.happy;
+}
+
+// Input capability detection (size-independent — tablets can be as large as PCs)
+const INPUT = (function () {
+    const touchPoints = navigator.maxTouchPoints || navigator.msMaxTouchPoints || 0;
+    const hasTouch = ('ontouchstart' in window) || touchPoints > 0;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const fine   = window.matchMedia('(pointer: fine)').matches;
+    const hover  = window.matchMedia('(hover: hover)').matches;
+    const forceJoystick = localStorage.getItem('rgx_force_joystick') === '1';
+    const needsJoystick =
+        forceJoystick ||
+        (hasTouch && (coarse || !hover)) ||
+        (hasTouch && touchPoints >= 2);
+    return { hasTouch, touchPoints, coarse, fine, hover, needsJoystick, isHybrid: hasTouch && (fine || hover) };
+})();
 
 // ============================================================
 // ENGINE CAMERA (mirrors backend /engine-config)
@@ -599,7 +724,8 @@ async function ensureDeviceIdentity() {
 // ============================================================
 let userTokens = 100;
 let userColors = { head: 0xffdbac, torso: 0x00b7ff, larm: 0xffdbac, rarm: 0xffdbac, lleg: 0x0000ff, rleg: 0x0000ff };
-let activeFacePngData = HOSTED_FACE_ASSETS.happy;
+let activeFaceRef = 'happy';
+function getActiveFaceUrl() { return resolveFaceUrl(activeFaceRef); }
 let friendsList = [];
 let directChatMessages = [];
 let currentAppTheme = localStorage.getItem('rgx_app_theme') || 'dark';
@@ -644,7 +770,7 @@ function createAvatarRig(colors) {
     const skinHex = colors.head || 0xffdbac;
     const head = new THREE.Mesh(createRoundedBoxGeometry(1.2, 1.2, 1.2, 0.14, 6), createMat(skinHex));
     head.position.y = 4.8; head.castShadow = true;
-    const faceTex = new THREE.TextureLoader().load(activeFacePngData); faceTex.transparent = true;
+    cconst faceTex = new THREE.TextureLoader().load(getActiveFaceUrl()); faceTex.transparent = true;
     const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, alphaTest: 0.05, depthWrite: false, roughness: 0.4, color: skinHex }));
     facePlane.position.set(0, 0, 0.61); head.add(facePlane);
     const torso = new THREE.Mesh(createRoundedBoxGeometry(1.8, 2.2, 1.0, 0.12, 6), createMat(colors.torso));
@@ -665,7 +791,7 @@ function createAvatarRig(colors) {
 }
 
 function updateFaceTextureOnRigs() {
-    const tex = new THREE.TextureLoader().load(activeFacePngData); tex.transparent = true;
+    const tex = new THREE.TextureLoader().load(getActiveFaceUrl()); tex.transparent = true;
     const applyTex = (rig) => {
         if (!rig || !rig.facePlane) return;
         rig.facePlane.material.map = tex; rig.facePlane.material.color.setHex(userColors.head);
@@ -698,7 +824,7 @@ async function loadUserData(user) {
                 userColors.legs = data.avatar.legsColor || 0x0000ff;
                 userColors.larm = userColors.head; userColors.rarm = userColors.head;
                 userColors.lleg = userColors.legs; userColors.rleg = userColors.legs;
-                activeFacePngData = data.avatar.facePng || HOSTED_FACE_ASSETS.happy;
+                activeFaceRef = data.avatar.face || data.avatar.facePng || 'happy';
             }
             friendsList = Array.isArray(data.friends) ? data.friends : [];
 
@@ -717,12 +843,13 @@ async function loadUserData(user) {
 async function saveUserData() {
     const payload = {
         tokens: userTokens,
-        avatar: {
-            headColor: userColors.head,
-            torsoColor: userColors.torso,
-            legsColor: userColors.lleg,
-            facePng: activeFacePngData
-        },
+avatar: {
+    headColor: userColors.head,
+    torsoColor: userColors.torso,
+    legsColor: userColors.lleg,
+    face: activeFaceRef,
+    facePng: getActiveFaceUrl()
+},
         friends: friendsList
     };
     try {
@@ -911,14 +1038,24 @@ function setAppTheme(theme) {
     showNotification("Theme Updated", `Switched to ${theme} theme.`, "info");
 }
 function selectUiSetting(mode) {
+    document.body.classList.remove('forced-phone-ui', 'forced-desktop-ui');
     if (mode === 'phone') {
         document.body.classList.add('forced-phone-ui');
-        document.body.classList.remove('forced-desktop-ui');
+        localStorage.setItem('rgx_ui_mode', 'phone');
     } else {
         document.body.classList.add('forced-desktop-ui');
-        document.body.classList.remove('forced-phone-ui');
+        localStorage.setItem('rgx_ui_mode', 'desktop');
     }
+    applyInputMode();
     showNotification("Interface Scale", `Layout set to ${mode} mode.`, "info");
+}
+
+function applyInputMode() {
+    const forced = localStorage.getItem('rgx_ui_mode');
+    const showJoystick = forced === 'phone' || (forced !== 'desktop' && INPUT.needsJoystick);
+    document.body.classList.toggle('joystick-enabled', showJoystick);
+    const js = document.getElementById('mobile-joystick');
+    if (js) js.style.display = showJoystick ? 'block' : 'none';
 }
 function resetDeviceGuestAccount() {
     persistSession(null, null);
@@ -1009,16 +1146,24 @@ async function handleLogout() {
 }
 
 function changeAvatarFacePreset(face) {
-    if (HOSTED_FACE_ASSETS[face]) {
-        activeFacePngData = HOSTED_FACE_ASSETS[face];
-        updateFaceTextureOnRigs();
-    }
+    if (!FACE_NAME_SET.has(face)) return;
+    const stateSel = document.getElementById('shop-face-state-select');
+    const state = stateSel ? stateSel.value : '';
+    activeFaceRef = state ? (face + '-' + state) : face;
+    updateFaceTextureOnRigs();
+}
+
+function changeAvatarFaceState(state) {
+    const baseSel = document.getElementById('shop-face-select');
+    const base = (baseSel && FACE_NAME_SET.has(baseSel.value)) ? baseSel.value : 'happy';
+    activeFaceRef = state ? (base + '-' + Math.min(Math.max(parseInt(state,10)||1,1),12)) : base;
+    updateFaceTextureOnRigs();
 }
 function importCustomFacePNG(e) {
     const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {
-        activeFacePngData = evt.target.result;
+        activeFaceRef = evt.target.result; // data: URL passes through resolveFaceUrl
         updateFaceTextureOnRigs();
         showNotification("Custom Face Uploaded", "Applied custom face PNG!", "success");
     };
@@ -1116,13 +1261,15 @@ async function playGame(gameId) {
         const res = await fetchWithToken(`${CF_BACKEND_URL}/launcher`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                id: gameId,
-                rgx_data: g.rgx_data,
-                title: g.title,
-                serverId: "global",
-                avatarStyle: avatarStyle
-            })
+body: JSON.stringify({
+    id: gameId,
+    rgx_data: g.rgx_data,
+    title: g.title,
+    serverId: "global",
+    avatarStyle: avatarStyle,
+    avatarFace: activeFaceRef,
+    avatarColors: userColors
+})
         });
         if (!res.ok) {
             const errBody = await res.text();
@@ -1133,9 +1280,12 @@ async function playGame(gameId) {
         const frame = document.getElementById('game-frame');
         frame.srcdoc = html;
         hideGameLoader();
-        setTimeout(() => {
-            if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'tokensUpdate', tokens: userTokens }, '*');
-        }, 1000);
+setTimeout(() => {
+    if (frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'tokensUpdate', tokens: userTokens }, '*');
+        frame.contentWindow.postMessage({ type: 'avatarFace', face: activeFaceRef, colors: userColors }, '*');
+    }
+}, 1000);
     } catch (e) {
         try {
             const fallbackUrl = `${CF_BACKEND_URL}/launcher?id=${gameId}&token=${encodeURIComponent(SESSION_TOKEN || '')}`;
@@ -1698,13 +1848,15 @@ async function playGameWithData(rgxCode, gameId, title) {
         const res = await fetchWithToken(`${CF_BACKEND_URL}/launcher`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                id: gameId,
-                title: title,
-                rgx_data: rgxCode,
-                serverId: "global",
-                avatarStyle: avatarStyle
-            })
+body: JSON.stringify({
+    id: gameId,
+    title: title,
+    rgx_data: rgxCode,
+    serverId: "global",
+    avatarStyle: avatarStyle,
+    avatarFace: activeFaceRef,
+    avatarColors: userColors
+})
         });
         if (res.ok) {
             const html = await res.text();
@@ -1822,7 +1974,91 @@ function initShopAvatarScene() {
     }
     shopAnimLoop();
 }
+// ============================================================
+// TOUCH JOYSTICK
+// ============================================================
+function initJoystick() {
+    const js = document.getElementById('mobile-joystick');
+    const knob = document.getElementById('joystick-knob');
+    if (!js || !knob) return;
 
+    let pointerId = null;
+    let centerX = 0, centerY = 0;
+    let radius = 0;
+    let active = false;
+    const state = { x: 0, y: 0, active: false };
+
+    function emit() {
+        state.active = active;
+        const frame = document.getElementById('game-frame');
+        if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'joystick', x: state.x, y: state.y, active: state.active }, '*');
+        }
+    }
+
+    function onStart(e) {
+        if (pointerId !== null) return;
+        if (e.changedTouches) {
+            pointerId = e.changedTouches[0].identifier;
+        } else {
+            pointerId = (e.pointerId != null) ? e.pointerId : 'mouse';
+        }
+        const rect = js.getBoundingClientRect();
+        centerX = rect.left + rect.width / 2;
+        centerY = rect.top + rect.height / 2;
+        radius = rect.width / 2 - 10;
+        active = true;
+        onMove(e);
+    }
+
+    function onMove(e) {
+        if (!active) return;
+        let cx, cy;
+        if (e.changedTouches) {
+            let found = null;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === pointerId) { found = e.changedTouches[i]; break; }
+            }
+            if (!found) return;
+            cx = found.clientX; cy = found.clientY;
+        } else {
+            cx = e.clientX; cy = e.clientY;
+        }
+        let dx = cx - centerX;
+        let dy = cy - centerY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > radius) { dx = (dx / dist) * radius; dy = (dy / dist) * radius; }
+        knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        state.x = dx / radius;
+        state.y = dy / radius;
+        emit();
+    }
+
+    function onEnd(e) {
+        if (e.changedTouches) {
+            let found = false;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === pointerId) { found = true; break; }
+            }
+            if (!found) return;
+        }
+        pointerId = null;
+        active = false;
+        knob.style.transform = 'translate(0px,0px)';
+        state.x = 0; state.y = 0;
+        emit();
+    }
+
+    js.addEventListener('pointerdown', onStart);
+    js.addEventListener('pointermove', onMove);
+    js.addEventListener('pointerup', onEnd);
+    js.addEventListener('pointercancel', onEnd);
+    js.addEventListener('touchstart', function (e) { e.preventDefault(); onStart(e); }, { passive: false });
+    js.addEventListener('touchmove',  function (e) { e.preventDefault(); onMove(e); }, { passive: false });
+    js.addEventListener('touchend',   function (e) { e.preventDefault(); onEnd(e); }, { passive: false });
+
+    setInterval(function () { if (state.active) emit(); }, 100);
+}
 document.addEventListener('keydown', (e) => {
     if (e.key && e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
         devKeyBuffer += e.key.toLowerCase();
@@ -1847,6 +2083,8 @@ window.onload = async () => {
     await loadUserData(currentUser);
     syncUserAccountUI();
     initSidebarAvatarScene();
+    initJoystick();
+    applyInputMode();
     fetchRealGames();
     warmupDO();
 
