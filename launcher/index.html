@@ -956,8 +956,8 @@ async function claimWeeklyTokens() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({})
         });
-        if (res.ok) {
-            const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
             userTokens = data.tokens;
             saveUserData();
             document.getElementById('uTokenDisp').innerText = userTokens;
@@ -965,8 +965,18 @@ async function claimWeeklyTokens() {
             showNotification("Tokens Claimed", "Claimed +100 Weekly Tokens!", "success");
             const frame = document.getElementById('game-frame');
             if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: 'tokensUpdate', tokens: userTokens }, '*');
+        } else if (res.status === 429) {
+            showNotification(
+                "Reward Already Claimed",
+                data.message || "You can claim the weekly reward once every 7 days.",
+                "warning"
+            );
+        } else {
+            showNotification("Claim Failed", data.error || "Could not claim weekly reward.", "danger");
         }
-    } catch (e) {}
+    } catch (e) {
+        showNotification("Claim Error", "Network error — try again.", "danger");
+    }
 }
 
 function openShop() { document.getElementById('shop-panel').style.display = 'flex'; initShopAvatarScene(); }
