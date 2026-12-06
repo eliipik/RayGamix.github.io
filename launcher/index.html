@@ -770,7 +770,7 @@ function createAvatarRig(colors) {
     const skinHex = colors.head || 0xffdbac;
     const head = new THREE.Mesh(createRoundedBoxGeometry(1.2, 1.2, 1.2, 0.14, 6), createMat(skinHex));
     head.position.y = 4.8; head.castShadow = true;
-    cconst faceTex = new THREE.TextureLoader().load(getActiveFaceUrl()); faceTex.transparent = true;
+    const faceTex = new THREE.TextureLoader().load(getActiveFaceUrl()); faceTex.transparent = true;
     const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, alphaTest: 0.05, depthWrite: false, roughness: 0.4, color: skinHex }));
     facePlane.position.set(0, 0, 0.61); head.add(facePlane);
     const torso = new THREE.Mesh(createRoundedBoxGeometry(1.8, 2.2, 1.0, 0.12, 6), createMat(colors.torso));
