@@ -252,11 +252,120 @@ nav {
   0% { background-position: 0% 50%; }
   100% { background-position: 100% 50%; }
 }
+
+  .rgx-skip-wrap {
+    gap: 10px;
+    font-size: 14px;
+    color: inherit;
+    position:fixed;
+    top:30px !important;
+    right:2%;
+z-index: 99999 !important;
+  }
+  .rgx-skip-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .rgx-skip-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .rgx-skip-slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background-color: #4b5563;
+    border-radius: 999px;
+    transition: background-color 0.2s ease;
+  }
+  .rgx-skip-slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+  }
+  .rgx-skip-switch input:checked + .rgx-skip-slider {
+    background-color: #0ea5e9;
+  }
+  .rgx-skip-switch input:checked + .rgx-skip-slider::before {
+    transform: translateX(20px);
+  }
 </style>
 </head>
 
 <body>
 
+<div class="rgx-skip-wrap">
+  <label class="rgx-skip-switch" for="rgxSkipWelcomeToggle">
+    <input type="checkbox" id="rgxSkipWelcomeToggle" />
+    <span class="rgx-skip-slider"></span>
+  </label>
+  <span id="rgxSkipWelcomeStatus">Skip welcome screen: OFF (0)</span>
+</div>
+
+<script>
+  (function () {
+    var KEY = "raygamixskipwelcomescreen";
+    var LAUNCHER_URL = "https://raygamix.com/launcher";
+    var checkbox = document.getElementById("rgxSkipWelcomeToggle");
+    var statusEl = document.getElementById("rgxSkipWelcomeStatus");
+
+    function readFlag() {
+      try {
+        var ls = window.localStorage.getItem(KEY);
+        if (ls === "1" || ls === "0") return ls;
+      } catch (e) {}
+
+      var match = document.cookie.match(new RegExp("(?:^|;\\s*)" + KEY + "=([01])"));
+      return match ? match[1] : "0";
+    }
+
+    function writeFlag(val) {
+      var strVal = val === "1" ? "1" : "0";
+      try {
+        window.localStorage.setItem(KEY, strVal);
+      } catch (e) {}
+      document.cookie = KEY + "=" + strVal + "; path=/; max-age=31536000; SameSite=Lax";
+    }
+
+    function updateLabel(isOn) {
+      statusEl.textContent = isOn
+        ? "Skip welcome screen: ON (1)"
+        : "Skip welcome screen: OFF (0)";
+    }
+
+    function redirectToLauncher() {
+      window.location.href = LAUNCHER_URL;
+    }
+
+    var initialIsOn = readFlag() === "1";
+    checkbox.checked = initialIsOn;
+    updateLabel(initialIsOn);
+
+    if (initialIsOn) {
+      redirectToLauncher();
+      return;
+    }
+
+    checkbox.addEventListener("change", function () {
+      var isOn = checkbox.checked;
+      writeFlag(isOn ? "1" : "0");
+      updateLabel(isOn);
+      if (isOn) {
+        redirectToLauncher();
+      }
+    });
+  })();
+</script>
 <nav>
   <div class="nav-logo">
     <img src="https://raygamix.com/logo.png" alt="RayGamix">
