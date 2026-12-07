@@ -137,33 +137,206 @@ body.light-theme #mobile-joystick .joystick-knob {
             .studio-body { flex-direction: column; }
             .studio-sidebar { width: 100%; max-height: 35vh; border-left: none; border-top: 1px solid #142536; }
         }
-    </style>
+
+
+  #unavailable {
+    display: none;
+    padding: 12px 16px;
+    margin: 15px;
+    border: 1px solid #d9534f;
+    background-color: #101010;
+    color: #e94442;
+    border-radius: 6px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  #unavailable.is-visible {
+    display: block;
+  }
+
+  .rgx-skip-wrap {
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #e8f1fa;
+    background: #0b141e;
+    border: 1px solid #192d42;
+    padding: 8px 12px;
+    border-radius: 999px;
+    position: fixed;
+    top: 14px;
+
+    right: 2% !important;
+  }
+
+  .rgx-skip-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .rgx-skip-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .rgx-skip-slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background-color: #4b5563;
+    border-radius: 999px;
+    transition: background-color 0.2s ease;
+  }
+
+  .rgx-skip-slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+  }
+
+  .rgx-skip-switch input:checked + .rgx-skip-slider {
+    background-color: #0ea5e9;
+  }
+
+  .rgx-skip-switch input:checked + .rgx-skip-slider::before {
+    transform: translateX(20px);
+  }
+</style>
 </head>
+
 <body>
+<div class="rgx-skip-wrap" id="rgxSkipWrap">
+  <label class="rgx-skip-switch" for="rgxSkipWelcomeToggle">
+    <input type="checkbox" id="rgxSkipWelcomeToggle" />
+    <span class="rgx-skip-slider"></span>
+  </label>
+  <span id="rgxSkipWelcomeStatus">Skip welcome screen: OFF (0)</span>
+</div>
 
-  <style>
-    #unavailable {
-      display: none;
-      padding: 12px 16px;
-margin:15px;
-      border: 1px solid #d9534f;
-      background-color: #101010;
-      color: #e94442;
-      border-radius: 6px;
-      font-family: system-ui, -apple-system, sans-serif;
+<script>
+  (function () {
+    var KEY = "raygamixskipwelcomescreen";
+    var checkbox = document.getElementById("rgxSkipWelcomeToggle");
+    var statusEl = document.getElementById("rgxSkipWelcomeStatus");
+
+    function readFlag() {
+      try {
+        var ls = window.localStorage.getItem(KEY);
+        if (ls === "1" || ls === "0") return ls;
+      } catch (e) {}
+
+      var match = document.cookie.match(new RegExp("(?:^|;\\s*)" + KEY + "=([01])"));
+      return match ? match[1] : "0";
     }
 
-    #unavailable.is-visible {
-      display: block;
+    function writeFlag(val) {
+      var strVal = val === "1" ? "1" : "0";
+      try {
+        window.localStorage.setItem(KEY, strVal);
+      } catch (e) {}
+      document.cookie = KEY + "=" + strVal + "; path=/; max-age=31536000; SameSite=Lax";
     }
-  </style>
+
+    function updateLabel(isOn) {
+      statusEl.textContent = isOn
+        ? "Skip welcome screen: ON (1)"
+        : "Skip welcome screen: OFF (0)";
+    }
+
+
+    var initialIsOn = readFlag() === "1";
+    checkbox.checked = initialIsOn;
+    updateLabel(initialIsOn);
+
+    checkbox.addEventListener("change", function () {
+      var isOn = checkbox.checked;
+      writeFlag(isOn ? "1" : "0");
+      updateLabel(isOn);
+      if (isOn) {
+      }
+    });
+  })();
+</script>
+
+<div id="unavailable" class="pop-up">
+  Error 429: RayGamix has received too many requests today, so new actions are paused. You can jump back in at 00:00:00 UTC.
+</div>
+
+<script>
+  (function () {
+    const ENDPOINT_URL = "https://raygamix-backend.raybod8765.workers.dev";
+    const UNAVAILABLE_SELECTOR = "#unavailable";
+    const TIMEOUT_MS = 8000;
+
+    function getUnavailableElement() {
+      return document.querySelector(UNAVAILABLE_SELECTOR);
+    }
+
+    function setUnavailableVisible(isVisible) {
+      const el = getUnavailableElement();
+      if (!el) return;
+
+      if (isVisible) {
+        el.classList.add("is-visible");
+        el.style.display = "block";
+        el.hidden = false;
+      } else {
+        el.classList.remove("is-visible");
+        el.style.display = "none";
+        el.hidden = true;
+      }
+    }
+
+    async function checkAvailability(url, timeoutMs = TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+      try {
+        const response = await fetch(url, {
+          method: "GET",
+          signal: controller.signal,
+          headers: {
+            "X-Health-Check": "get-probe"
+          }
+        });
+
+        clearTimeout(timeoutId);
+        return response.ok;
+      } catch (error) {
+        clearTimeout(timeoutId);
+        return false;
+      }
+    }
+
+    async function runAvailabilityCheck() {
+      const isAvailable = await checkAvailability(ENDPOINT_URL, TIMEOUT_MS);
+      setUnavailableVisible(!isAvailable);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runAvailabilityCheck);
+    } else {
+      runAvailabilityCheck();
+    }
+  })();
+</script>
   <div id="unavailable" class="pop-up">
 Error 429: RayGamix has received too many requests today, so new actions are paused. You can jump back in at 00:00:00 UTC.
   </div>
 
   <script>
     (function () {
-      const ENDPOINT_URL = "https://raygamix-backend.raybod8765.workers.dev/upload";
+      const ENDPOINT_URL = "https://raygamix-backend.raybod8765.workers.dev";
       const UNAVAILABLE_SELECTOR = "#unavailable";
       const TIMEOUT_MS = 8000;
 
